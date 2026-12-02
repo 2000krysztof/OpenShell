@@ -72,3 +72,13 @@ tests. During a run, check the class selected by each pod:
 oc get pods -A -l openshell.ai/sandbox-id \
   -o custom-columns=POD:.metadata.name,RUNTIMECLASS:.spec.runtimeClassName
 ```
+
+## Keep ODH build integration in fork-only files
+
+The ODH E2E Cargo wrapper lives at `odh/scripts/cargo-odh-e2e.sh`. It
+registers the ODH tests in a temporary workspace based on the upstream
+manifest. The downstream CLI image workflow uses
+`odh/scripts/build-cli-image.sh` with the staged musl artifacts.
+
+The ODH Sync Boundary workflow checks that the upstream E2E manifest and
+both upstream image build scripts match the last synced upstream commit.

@@ -257,9 +257,15 @@ jobs:
       - name: Build ${{ inputs.component }} image
         env:
           DOCKER_BUILDER: openshell
+          COMPONENT: ${{ inputs.component }}
         run: |
           set -euo pipefail
-          mise exec -- tasks/scripts/docker-build-image.sh "${{ inputs.component }}" \
+          if [[ "$COMPONENT" == cli ]]; then
+            build=(odh/scripts/build-cli-image.sh)
+          else
+            build=(tasks/scripts/docker-build-image.sh "$COMPONENT")
+          fi
+          mise exec -- "${build[@]}" \
             --cache-from "type=gha,scope=${{ inputs.component }}-${{ matrix.arch }}" \
             --cache-to "type=gha,mode=max,scope=${{ inputs.component }}-${{ matrix.arch }}"
 

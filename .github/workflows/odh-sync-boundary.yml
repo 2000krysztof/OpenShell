@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: ODH Sync Boundary
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upstream-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check upstream E2E and image build files
+        run: |
+          git fetch --no-tags https://github.com/NVIDIA/OpenShell.git main
+          base="$(git merge-base HEAD FETCH_HEAD)"
+          git diff --exit-code "$base" HEAD -- \
+            e2e/rust/Cargo.toml \
+            tasks/scripts/docker-build-image.sh \
+            tasks/scripts/stage-prebuilt-binaries.sh

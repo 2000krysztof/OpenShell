@@ -68,10 +68,7 @@ RUN VER="${OPENSHELL_VERSION#v}" && \
     if [ -n "${VER}" ]; then export OPENSHELL_GIT_VERSION="${VER}"; fi && \
     cargo build --release --package openshell-cli && \
     mkdir -p /opt/openshell && \
-    cargo nextest archive \
-        --manifest-path e2e/rust/Cargo.toml \
-        --target-dir e2e/rust/target \
-        --features e2e-odh \
+    odh/scripts/cargo-odh-e2e.sh nextest archive \
         --archive-file /opt/openshell/e2e-odh.tar.zst
 
 RUN UV_ARCH=$(case "${TARGETARCH}" in amd64) echo x86_64;; arm64) echo aarch64;; *) exit 1;; esac) && \

@@ -8,11 +8,7 @@
 # The Rust binary is built natively before this image build runs and staged at:
 #   deploy/docker/.build/prebuilt-binaries/<arch>/openshell
 #
-# Use tasks/scripts/docker-build-image.sh cli (or `mise run build:docker:cli`)
-# to stage the binary and build the image in one step. CI builds the binary
-# per-architecture via the `rust-native-build.yml` workflow (with the musl
-# target) and uploads it as an artifact, which is downloaded into the same
-# staging directory before the image build job runs.
+# CI stages the native musl artifact and calls odh/scripts/build-cli-image.sh.
 
 FROM alpine:3.22 AS cli
 

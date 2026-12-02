@@ -5,17 +5,16 @@ Open Data Hub (ODH) / OpenShift AI (RHOAI) workloads. These are complementary
 to the upstream `e2e:kubernetes` suite: they cover ODH/RHOAI-specific
 behavior that upstream does not, and do not duplicate upstream coverage.
 
-This directory is fork-only and does not currently overlap upstream files.
-The ODH feature and test binary are appended to `e2e/rust/Cargo.toml` in the
-fork. The e2e image also changes shared build and documentation files; review
-those changes after each upstream sync.
+The ODH Cargo wrapper creates a temporary workspace from the upstream E2E
+manifest and lockfile, then registers the ODH test target. Local runs and the
+Konflux archive use the same wrapper and retain the upstream test inventory.
 
 ## Directory layout
 
 ```
 e2e/rust/tests/odh/
 ├── README.md                  # this file
-├── main.rs                    # crate root, declares helper + tier modules, gated on feature "e2e-odh"
+├── suite.rs                   # crate root, declares helper + tier modules, gated on feature "e2e-odh"
 ├── odh_harness/               # fork-local shared test helpers (see "Shared test helpers")
 │   ├── mod.rs
 │   ├── oc.rs                   # `oc` command builder (honors active kube context) + runners
@@ -252,7 +251,7 @@ context you happen to have active elsewhere. This means:
 | `mise run e2e:odh:tier2` | Tier 2: mapped upstream tests + ODH `tier2::` + supported Python gateway E2E + image provenance |
 | `mise run e2e:odh:tier3` | Tier 3: mapped upstream tests + ODH `tier3::` + image provenance |
 | `mise run e2e:odh:python` | Supported upstream Python gateway E2E in the shared OpenShift mode |
-| `cargo nextest run --config-file "$PWD/.config/nextest.toml" --tool-config-file "odh:$PWD/e2e/rust/tests/odh/nextest.toml" --profile e2e-odh --manifest-path e2e/rust/Cargo.toml --features e2e-odh --test odh -E 'test(=module::test_name)'` | A single ODH test function |
+| `odh/scripts/cargo-odh-e2e.sh nextest run --config-file "$PWD/.config/nextest.toml" --tool-config-file "odh:$PWD/e2e/rust/tests/odh/nextest.toml" --profile e2e-odh --test odh -E 'test(=module::test_name)'` | A single ODH test function |
 
 ### Python gateway E2E
 
@@ -417,7 +416,7 @@ failure to persist the evidence fails the test.
 
 ```bash
 ALLOWED_IMAGE_REGISTRY_PREFIXES="quay.io/opendatahub/,ghcr.io/astral-sh/" \
-  cargo test --manifest-path e2e/rust/Cargo.toml --features e2e-odh --test odh \
+  odh/scripts/cargo-odh-e2e.sh test --test odh \
   -- smoke::image_provenance::
 ```
 
@@ -664,9 +663,8 @@ Konflux automation creates the Tekton YAML files for the e2e image.
 - **Shared files:** the image adds to `deploy/konflux/build-local.sh` and
   `.dockerignore`. Keep ODH Nextest settings in this directory's `nextest.toml`
   and leave upstream `.config/nextest.toml` unchanged. Review these edits
-  whenever upstream changes those files. The fork also carries the
-  `e2e-odh` feature and `odh` test entry in `e2e/rust/Cargo.toml`; preserve
-  those entries when syncing upstream changes to that file.
+  whenever upstream changes those files. The ODH Cargo wrapper registers the
+  feature and test target in a temporary workspace using the upstream manifest.
 - **Shared harness dependency:** ODH tests use the upstream test harness
   library (`e2e/rust/src/`, e.g. `openshell_e2e::harness::binary::openshell_cmd`,
   `openshell_e2e::harness::sandbox::SandboxGuard`). If upstream changes those

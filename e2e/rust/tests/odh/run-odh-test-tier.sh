@@ -66,10 +66,10 @@ if old not in text:
 destination.write_text(text.replace(old, f'path = "{report}"'))
 PY
 nextest_args=(--profile e2e-odh --config-file "${ROOT}/.config/nextest.toml" --tool-config-file "odh:${config_file}" --no-tests fail -E "${filter}")
+nextest_command=("${ROOT}/odh/scripts/cargo-odh-e2e.sh" nextest)
 if [[ -n "${OPENSHELL_E2E_NEXTEST_ARCHIVE:-}" ]]; then
+	nextest_command=(cargo nextest)
 	nextest_args+=(--archive-file "${OPENSHELL_E2E_NEXTEST_ARCHIVE}" --workspace-remap "${ROOT}/e2e/rust")
-else
-	nextest_args+=(--manifest-path "${ROOT}/e2e/rust/Cargo.toml" --target-dir "${ROOT}/e2e/rust/target" --features e2e-odh)
 fi
 
 echo "==> Running ODH ${TIER}/${PHASE}: ${filter}"
@@ -86,7 +86,7 @@ stop_nextest() {
 }
 trap 'stop_nextest TERM 130' INT
 trap 'stop_nextest TERM 143' TERM
-cargo nextest run "${nextest_args[@]}" &
+"${nextest_command[@]}" run "${nextest_args[@]}" &
 nextest_pid=$!
 wait "${nextest_pid}" || status=$?
 nextest_pid=""

@@ -26,8 +26,7 @@ a rule and the README disagree, fix the drift rather than guessing.
 
 - Everything under `e2e/rust/tests/odh/` and `tasks/test-odh.toml` is fork-only
   and must stay that way. Keep ODH test logic out of upstream source files.
-- Keep the upstream `e2e/rust/Cargo.toml` change limited to the appended
-  `e2e-odh` feature and `odh` `[[test]]` entry. The e2e image may also add
+- Register the ODH feature and test target through `odh/scripts/cargo-odh-e2e.sh`. The e2e image may also add
   integration in `deploy/konflux/build-local.sh` and `.dockerignore`. Review these shared
   files when syncing upstream. Keep the ODH nextest profile in this
   directory's `nextest.toml`, loaded with `--tool-config-file`; do not modify
@@ -64,7 +63,7 @@ a rule and the README disagree, fix the drift rather than guessing.
 ## Shared helpers
 
 - Fork-local shared test code lives in `e2e/rust/tests/odh/odh_harness/`,
-  declared with `mod odh_harness;` in `main.rs` and used as
+  declared with `mod odh_harness;` in `suite.rs` and used as
   `crate::odh_harness::...` from any tier. All ODH tests compile into the single
   `odh` test binary, so a module is enough — no new crate or workspace change.
 - Put ODH-specific helpers here: the `oc` command builder (honoring
