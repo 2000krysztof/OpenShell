@@ -3,6 +3,8 @@
 
 //! Qualification of allocator-assigned identities across managed workspaces.
 
+mod workspace_namespace;
+
 use std::process::Stdio;
 use std::time::Duration;
 

@@ -106,7 +106,7 @@ upstream_tests = []
 odh_filter = "tier2::"
 
 [tier2.managed]
-upstream_tests = ["workspace_namespace_managed"]
+odh_filter = "tier2::managed_identity::"
 ```
 
 Smoke covers gateway reachability, sandbox lifecycle, and image provenance.
@@ -115,9 +115,9 @@ Its former upstream lifecycle selections have moved to testkit conformance:
 [#5431](https://github.com/NVIDIA/OpenShell/pull/5431) moved the environment
 coverage, and [#5442](https://github.com/NVIDIA/OpenShell/pull/5442) moved the
 CLI exec, attached-create, attach, and SSH-supervision coverage.
-Tier 2 runs ODH Tier 2 and image provenance in shared mode, then runs
-`workspace_namespace_managed` against a separate managed-mode deployment. Its
-managed phase also selects `tier2::managed_identity::`.
+Tier 2 runs ODH Tier 2 and image provenance in shared mode, then selects
+`tier2::managed_identity::` against a separate managed-mode deployment. This
+includes the managed-workspace namespace tests.
 The legacy runner no longer runs workspace lifecycle coverage; it moved to the
 testkit conformance suite.
 The shared phase excludes that prefix through `excluded_odh_filters`, so the

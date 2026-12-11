@@ -84,6 +84,9 @@ detect_arches() {
 
 components_for_target() {
   case "$1" in
+    cli)
+      echo "cli"
+      ;;
     gateway)
       # The gateway image launches Docker and Podman as subprocesses.
       echo "gateway driver-docker driver-podman"
@@ -94,11 +97,8 @@ components_for_target() {
     supervisor|supervisor-output)
       echo "supervisor"
       ;;
-    cli)
-      echo "cli"
-      ;;
     all)
-      echo "gateway driver-docker driver-podman sandbox supervisor cli"
+      echo "gateway driver-docker driver-podman sandbox supervisor"
       ;;
     *)
       usage
@@ -298,6 +298,9 @@ patch_workspace_version
 arches=()
 while IFS= read -r _a; do arches+=("$_a"); done < <(detect_arches)
 read -r -a components <<< "$(components_for_target "$target")"
+if [[ "$target" == all ]]; then
+  components+=(cli)
+fi
 
 for arch in "${arches[@]}"; do
   for component in "${components[@]}"; do

@@ -7,9 +7,9 @@
 # Secret, but the driver intentionally stages only the CA certificate there.
 # Remove each exclusion when its assertion matches the intended contract.
 [global_test_exclusions]
-workspace_namespace_managed = [
-  "managed_gateway_cannot_read_or_modify_workspace_secrets",
-  "managed_supervisor_reads_client_tls_from_its_bootstrap_secret",
+odh = [
+  "tier2::managed_identity::workspace_namespace::managed_gateway_cannot_read_or_modify_workspace_secrets",
+  "tier2::managed_identity::workspace_namespace::managed_supervisor_reads_client_tls_from_its_bootstrap_secret",
 ]
 
 [modes.shared]
@@ -44,7 +44,7 @@ runners = ["nextest", "python"]
 
 [tier2.managed]
 description = "Managed-workspace lifecycle tests"
-upstream_tests = ["workspace_namespace_managed"]
+upstream_tests = []
 odh_filter = "tier2::managed_identity::"
 
 [tier3]
